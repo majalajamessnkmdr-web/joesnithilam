@@ -82,7 +82,7 @@ function runIntro() {
         height: bigSize
       });
 
-      setTimeout(() => introTextGrp && introTextGrp.classList.add('intro-text-visible'), 500);
+      setTimeout(() => introTextGrp && introTextGrp.classList.add('intro-text-visible'), 400);
 
       setTimeout(() => {
         if (introTextGrp) introTextGrp.classList.remove('intro-text-visible');
@@ -91,12 +91,20 @@ function runIntro() {
         siteIntro.classList.remove('intro-visible');
 
         setTimeout(endIntro, 900);
-      }, 2400);
+      }, 1700);
     });
   });
 }
 
-window.addEventListener('load', () => requestAnimationFrame(runIntro));
+/* Start as soon as the small logo is ready — don't wait for every image/video on the page */
+(function startIntroWhenLogoReady() {
+  let started = false;
+  const start = () => { if (!started) { started = true; requestAnimationFrame(runIntro); } };
+  if (!introLogo || introLogo.complete) { start(); return; }
+  introLogo.addEventListener('load', start, { once: true });
+  introLogo.addEventListener('error', start, { once: true });
+  setTimeout(start, 1500); // safety net on very slow connections
+})();
 
 /* ---- Navbar: scroll effect + active link ---- */
 const navbar    = document.getElementById('navbar');
